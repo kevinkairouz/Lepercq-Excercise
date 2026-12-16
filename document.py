@@ -6,7 +6,7 @@ class Document(TypedDict):
     counterparty: str 
     amount: float 
     currency: str 
-    due_date: date  
+    due_date: str  
     reference: str | None = None
     needs_human_review: bool 
     review_reason: str | None = None
