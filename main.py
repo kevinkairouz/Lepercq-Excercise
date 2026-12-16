@@ -1,7 +1,7 @@
 from langchain_anthropic import ChatAnthropic
 from langchain.chat_models import init_chat_model 
 from langgraph.graph import START, END, StateGraph  
-from langchain.messages import SystemMessage 
+from langchain.messages import SystemMessage, AIMessage 
 from agentState import State  
 from document import Document
 import os  
@@ -51,6 +51,7 @@ def modelReviewSampleFiles(state: State):
         response = model.invoke([system_prompt, sample]) 
         d.append(response) 
     return {"responses": d}  
+ 
 
 
 def writeJSONRecord(state: State): 
