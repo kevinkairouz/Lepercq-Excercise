@@ -57,7 +57,7 @@ def modelReviewSampleFiles(state: State) -> dict:
 def writeJSONRecordToFile(state: State) -> dict:  
     for i in range(len(state.get("responses"))): 
         with open(mode="a", file=f"sampleData/sample{i+1}.txt") as file: 
-            file.write(f"\n {str(state.get("responses")[i])}")
+            file.write(f"\n{state.get('responses')[i]}")
     return {}
 
 
