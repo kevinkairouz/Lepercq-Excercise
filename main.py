@@ -36,7 +36,7 @@ model = ChatAnthropic(model_name="claude-haiku-5-5", api_key=os.getenv("anthropi
 # print(model.invoke("Hi there!"))
 graph = StateGraph(State)  
 
-def loadSampleFiles(state: State): 
+def loadSampleFiles(state: State) -> dict: 
     texts = []
     for i in range(1,5): 
         with open(mode="r", file=f"sampleData/sample{i}.txt") as file: 
@@ -45,7 +45,7 @@ def loadSampleFiles(state: State):
     return {"texts": texts} 
 
 
-def modelReviewSampleFiles(state: State): 
+def modelReviewSampleFiles(state: State) -> dict: 
     d = []     
     for sample in state.get("texts"): 
         response = model.invoke([system_prompt, sample]) 
@@ -54,22 +54,26 @@ def modelReviewSampleFiles(state: State):
  
 
 
-def writeJSONRecord(state: State): 
-    ...
+def writeJSONRecordToFile(state: State) -> dict:  
+    for i in range(1, 5): 
+        with open(mode="a", file=f"sampleData/sample{i}.txt") as file: 
+            file.write(str(state.get("responses")[i]))
+    return {}
 
-# #TODO: write node that appends the json record to the file
 
 
 graph.add_node(loadSampleFiles) 
 graph.add_node(modelReviewSampleFiles) 
+graph.add_node(writeJSONRecordToFile)
 graph.add_edge(START, "loadSampleFiles") 
 graph.add_edge("loadSampleFiles", "modelReviewSampleFiles") 
-graph.add_edge("modelReviewSampleFiles", END) 
+graph.add_edge("modelReviewSampleFiles", "writeJSONRecordToFile") 
+graph.add_edge("writeJSONRecordToFile", END)
 workflow = graph.compile() 
 workflow.get_graph().draw_png("workflow.png") 
 
-result = workflow.invoke({"texts": [], "responses": []}) 
-print(result)
+# result = workflow.invoke({"texts": [], "responses": []}) 
+# print(result)
 
 
 
