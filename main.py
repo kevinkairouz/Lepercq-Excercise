@@ -55,9 +55,9 @@ def modelReviewSampleFiles(state: State) -> dict:
 
 
 def writeJSONRecordToFile(state: State) -> dict:  
-    for i in range(1, 5): 
-        with open(mode="a", file=f"sampleData/sample{i}.txt") as file: 
-            file.write(str(state.get("responses")[i]))
+    for i in range(len(state.get("responses"))): 
+        with open(mode="a", file=f"sampleData/sample{i+1}.txt") as file: 
+            file.write(f"\n {str(state.get("responses")[i])}")
     return {}
 
 
@@ -72,8 +72,8 @@ graph.add_edge("writeJSONRecordToFile", END)
 workflow = graph.compile() 
 workflow.get_graph().draw_png("workflow.png") 
 
-# result = workflow.invoke({"texts": [], "responses": []}) 
-# print(result)
+result = workflow.invoke({"texts": [], "responses": []}) 
+print(result)
 
 
 
