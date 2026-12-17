@@ -4,4 +4,3 @@ Subject: FW: Invoice 2291 - corrected
 Please disregard the earlier invoice. The corrected invoice 2291 for professional services is GBP 18,400.00 (the earlier figure of GBP 14,800 was wrong). Payment terms: 30 days from the date of this email, which is 3 December 2026.
 
 Northquay Legal LLP
-{'docType': 'invoice', 'counterparty': 'Northquay Legal LLP', 'amount': 18400.0, 'currency': 'GBP', 'due_date': '2026-01-02', 'reference': 'Invoice 2291', 'needs_human_review': True, 'review_reason': 'Email dated 3 December 2026 states 30-day terms, which gives 2 January 2027, not a clearly stated due date; the earlier invoice figure GBP 14,800 was superseded.'}

@@ -1,7 +1,8 @@
 from langchain_anthropic import ChatAnthropic
 from langchain.chat_models import init_chat_model 
 from langgraph.graph import START, END, StateGraph  
-from langchain.messages import SystemMessage, AIMessage 
+from langchain.messages import SystemMessage, AIMessage  
+from pydantic import ValidationError
 from agentState import State  
 from document import Document
 import os  
@@ -14,12 +15,12 @@ system_prompt = """
 You are a helpful and considerate assistant who will analyze txt files/documents and
 provide us the following output: 
 
-Document:  
-    docType: Literal["capital_call", "distribution_notice", "invoice", "other"] 
-    counterparty: str 
-    amount: float 
-    currency: str 
-    due_date: date  
+class Document(BaseModel):  
+    document_type: Literal["capital_call", "distribution_notice", "invoice", "other"] | None = None
+    counterparty: str | None = None
+    amount: float | None = None
+    currency: str | None = None
+    due_date: str | None = None
     reference: str | None = None
     needs_human_review: bool 
     review_reason: str | None = None
@@ -32,9 +33,10 @@ please keep in mind the following rules:
 
 """
 
-model = ChatAnthropic(model_name="claude-haiku-5-5", api_key=os.getenv("anthropic_api_key")).with_structured_output(Document)
-# print(model.invoke("Hi there!"))
+model = ChatAnthropic(model_name="claude-haiku-5-5", api_key=os.getenv("anthropic_api_key"), max_retries=2).with_structured_output(Document)
 graph = StateGraph(State)  
+
+    
 
 def loadSampleFiles(state: State) -> dict: 
     texts = []
@@ -46,18 +48,34 @@ def loadSampleFiles(state: State) -> dict:
 
 
 def modelReviewSampleFiles(state: State) -> dict: 
-    d = []     
-    for sample in state.get("texts"): 
-        response = model.invoke([system_prompt, sample]) 
-        d.append(response) 
-    return {"responses": d}  
- 
+    try:  
+        d = []     
+        for sample in state.get("texts"): 
+            response = model.invoke([system_prompt, sample])  
+            d.append(response) 
+        return {"responses": d, "do_retry": False}  
+    except ValidationError: 
+        return {"do_retry": True, "tries": state.get("tries", 0)+1}  
 
+def doRetry(state: State) -> dict: 
+    if state.get("do_retry") and state.get("tries") < 2: 
+        return "reviewFilesAgain" 
+    return "dont"
 
 def writeJSONRecordToFile(state: State) -> dict:  
     for i in range(len(state.get("responses"))): 
-        with open(mode="a", file=f"sampleData/sample{i+1}.txt") as file: 
-            file.write(f"\n{state.get('responses')[i]}")
+        with open(mode="a", file=f"sampleData/sample{i+1}.txt") as file:  
+            json_dict = {
+                "document_type": state.get("responses")[i].document_type, 
+                "counterparty": state.get("responses")[i].counterparty,
+                "amount": state.get("responses")[i].amount, 
+                "currency": state.get("responses")[i].currency,
+                "due_date": state.get("responses")[i].due_date, 
+                "reference": state.get("responses")[i].reference,
+                "needs_human_review": state.get("responses")[i].needs_human_review, 
+                "review_reason": state.get("responses")[i].review_reason   
+            } 
+            file.write(f"\n {json.dumps(json_dict)}")
     return {}
 
 
@@ -67,43 +85,88 @@ graph.add_node(modelReviewSampleFiles)
 graph.add_node(writeJSONRecordToFile)
 graph.add_edge(START, "loadSampleFiles") 
 graph.add_edge("loadSampleFiles", "modelReviewSampleFiles") 
-graph.add_edge("modelReviewSampleFiles", "writeJSONRecordToFile") 
+graph.add_conditional_edges("modelReviewSampleFiles", doRetry, {"reviewFilesAgain": "modelReviewSampleFiles", "dont": "writeJSONRecordToFile"})
 graph.add_edge("writeJSONRecordToFile", END)
 workflow = graph.compile() 
 workflow.get_graph().draw_png("workflow.png") 
 
 result = workflow.invoke({"texts": [], "responses": []}) 
-print(result)
+
+correctAnswers = [
+    Document( 
+        document_type="capital_call", 
+        counterparty="Harbour Ridge Capital Partners IV, L.P.", 
+        amount=1250000, 
+        currency="USD",
+        due_date="2027-01-15", 
+        reference="HRCP-IV-CC-0007", 
+        needs_human_review=False 
+    ), 
+    Document( 
+        document_type="distribution_notice",
+        counterparty="Alder Bay Partners, Luxembourg",  
+        amount=480500, 
+        currency="EUR", 
+        due_date=None, 
+        reference="ABGF2-D-031", 
+        needs_human_review=True
+    ), 
+    Document( 
+        document_type="invoice", 
+        counterparty="Northquay Legal LLP", 
+        amount=18400,
+        currency="GBP",
+        due_date="2027-01-02", 
+        reference="Invoice 2291", 
+        needs_human_review=True
+    ), 
+    Document( 
+        document_type="other",
+        counterparty="The Lepercq hiring team", 
+        amount=None,
+        currency=None,
+        due_date=None,
+        reference=None,
+        needs_human_review=True
+    )
+] 
+
+responses = result.get("responses")
+correct = 0
+
+for i in range(len(responses)):
+    r = responses[i] 
+    c = correctAnswers[i] 
+    if c.amount == r.amount: 
+        correct += 1 
+    if c.document_type == r.document_type: 
+        correct += 1  
+    if c.counterparty == r.counterparty: 
+        correct += 1 
+    if c.currency == r.currency: 
+        correct += 1 
+    if c.due_date == r.due_date: 
+        correct += 1 
+    if c.reference == r.reference: 
+        correct += 1 
+    if c.needs_human_review == r.needs_human_review: 
+        correct += 1 
+print(f"The Agent has got {correct} fields correct out of the {len(responses) * 7} fields") 
 
 
 
 
+# WHAT TO SEND
+# - The code, with a README of one page or less: how to run it, main design choices, what still breaks, and what you would do with another week.
+# - A small test script that runs the tool on the samples below and prints how many fields it got right. You write the expected answers yourself.
+# - Two extra sample documents that you wrote, chosen because you think they would trip the tool up.
+# - A short note on which AI tools you used while building this, if any. Using them is fine, but you will be asked to walk through the code on the call.
 
+# Send a GitHub link (public, or private shared with us) or a zip file. Do not include API keys, real personal data or anything confidential from an employer or university. Plan for about 3 hours and stop there. We would rather see a small, careful solution than a large, fragile one. Bonus only if time remains: PDF input, or a printed draft email to the approver of a flagged record. The tool must never send anything.
     
 
-#TODO: the way we can write the json record is by storing it in the memory and also by appending to each file
  
 
 
 
 
-# THE PROBLEM
-# A family office receives financial documents by email all day: capital call notices, distribution notices, invoices. Today someone reads each one and types the key facts into a tracker. We want a small tool that does the first pass and tells a human when it is not sure.
-
-# YOUR TASK
-# Build a command line tool (Python or TypeScript) 
-# that reads each .txt file in a folder and writes one JSON record per document with these fields: 
-# document_type (capital_call, distribution_notice, invoice or other), 
-# counterparty, amount (a number, no symbols), 
-# currency (ISO code), 
-# due_date (YYYY-MM-DD or null), 
-# reference (or null),
-# needs_human_review (true or false), 
-# review_reason (one short sentence, or null).
-
-
-# RULES WE CARE ABOUT MOST
-# 1. Never invent a value. If something is missing or unclear, use null and flag the record for review.
-# 2. If a document could be read two ways (an ambiguous date, two competing amounts), flag it. Do not pick silently.
-# 3. Check the model output against a schema before saving. If it is invalid, retry once, then flag the record.
-# 4. Use any LLM API you like. Do not put your API key in the code you send us.
