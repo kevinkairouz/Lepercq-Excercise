@@ -14,6 +14,8 @@ The script processes the samples in sampleData/, writes one JSON record per docu
 
 - **LangGraph pipeline:** load files → model review → write records → draft emails. The graph provides the best of both worlds: an easy-to-understand workflow while allowing us to add steps & complexities down the line, such as sending notifications/emails and updating spreadsheets.
 
+![Workflow](workflow.png)
+
 - **Custom Pydantic schema + structured output, handles rule 3:** the model's output is validated against `Document` type. Invalid output raises a `ValidationError`, which triggers a retry via a conditional edge. 
 - **The prompt handles rules 1 and 2:** the system prompt tells the model to use null for missing values and flag ambiguity (e.g. `05/12/2026` could be May 12 or Dec 5) instead of choosing.
 - **Claude Sonnet:** Balanced model that is cost-effective and strong at multi-step reasoning, and provides swift responses
