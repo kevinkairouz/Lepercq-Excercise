@@ -1,6 +1,7 @@
 from typing import TypedDict, Annotated 
 from operator import add
-from document import Document
+from document import Document 
+from emailOutput import EmailType
 
  
 class State(TypedDict): 
@@ -8,4 +9,5 @@ class State(TypedDict):
     responses: list[Document] 
     do_retry: bool 
     tries: int
-    ... 
+    printedEmails: list[EmailType]
+    

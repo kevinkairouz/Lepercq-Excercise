@@ -6,3 +6,6 @@ Pursuant to the Limited Partnership Agreement, Harbour Ridge Capital Partners IV
 
 Regards,
 Fund Administration
+ {"document_type": "capital_call", "counterparty": "Harbour Ridge Capital Partners IV, L.P.", "amount": 1250000, "currency": "USD", "due_date": "2027-01-15", "reference": "HRCP-IV-CC-0007", "needs_human_review": false, "review_reason": null}
+ {"document_type": "capital_call", "counterparty": "Harbour Ridge Capital Partners IV, L.P.", "amount": 1250000, "currency": "USD", "due_date": "2027-01-15", "reference": "HRCP-IV-CC-0007", "needs_human_review": false, "review_reason": null}
+ {"document_type": "capital_call", "counterparty": "Harbour Ridge Capital Partners IV, L.P.", "amount": 1250000, "currency": "USD", "due_date": "2027-01-15", "reference": "HRCP-IV-CC-0007", "needs_human_review": false, "review_reason": null}

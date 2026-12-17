@@ -8,7 +8,8 @@ from document import Document
 import os  
 from dotenv import load_dotenv 
 import json  
-import asyncio
+import asyncio 
+from emailOutput import EmailType
 
 load_dotenv()  
 system_prompt = """ 
@@ -36,9 +37,32 @@ please keep in mind the following rules:
 Some notes to add
 - If there is needing human review provide the review reason 
 - The counterparty be sure to use the company name 
+""" 
+
+emailPrompt = """ 
+You are a considerate assistant who will help us draft an email to the approver of a flagged record. 
+You will recieve a Document Type that provides you all of the information that you need, for your reference attached in the Document Type schema. 
+
+class Document(BaseModel):  
+    document_type: Literal["capital_call", "distribution_notice", "invoice", "other"] | None = None
+    counterparty: str | None = None
+    amount: int | None = None
+    currency: str | None = None
+    due_date: str | None = None
+    reference: str | None = None
+    needs_human_review: bool 
+    review_reason: str | None = None 
+
+Keep your email simple and straight to the point and an important rule to keep in mind is that the closing statement
+as is follows: 
+
+Best regards,
+Lepercq Email Assistant
+
 """
 
 model = ChatAnthropic(model_name="claude-sonnet-5", api_key=os.getenv("anthropic_api_key"), max_retries=2).with_structured_output(Document)
+emailModel = ChatAnthropic(model_name="claude-haiku-5-5", api_key=os.getenv("anthropic_api_key")).with_structured_output(EmailType)
 graph = StateGraph(State)  
 
     
@@ -83,19 +107,29 @@ def writeRecords(state: State) -> dict:
             file.write(f"\n {json.dumps(json_dict)}")
     return {}
 
+def draftEmails(state: State) -> dict: 
+    flagged = [response for response in state.get("responses") if response.needs_human_review] 
+    draftedEmails: list[EmailType] = []
+    for i in range(len(flagged)): 
+        draftedEmail = emailModel.invoke([emailPrompt, str(flagged[i])]) 
+        draftedEmails.append(draftedEmail) 
+    return {"printedEmails": draftedEmails}
+        
 
 
 graph.add_node(loadFiles) 
 graph.add_node(modelReview) 
 graph.add_node(writeRecords)
+graph.add_node(draftEmails)
 graph.add_edge(START, "loadFiles") 
 graph.add_edge("loadFiles", "modelReview") 
 graph.add_conditional_edges("modelReview", doRetry, {"reviewFilesAgain": "modelReview", "dont": "writeRecords"})
-graph.add_edge("writeRecords", END)
+graph.add_edge("writeRecords", "draftEmails") 
+graph.add_edge("draftEmails", END)
 workflow = graph.compile() 
 workflow.get_graph().draw_png("workflow.png") 
 
-result = workflow.invoke({"texts": [], "responses": []}) 
+result = workflow.invoke({"texts": [], "responses": [], "printedEmails": [], "tries": 0}) 
 
 correctAnswers = [
     Document( 
@@ -136,7 +170,8 @@ correctAnswers = [
     )
 ] 
 
-responses = result.get("responses")
+responses = result.get("responses") 
+draftedEmails = result.get("printedEmails")
 correct = 0
 
 for i in range(len(responses)):
@@ -162,7 +197,13 @@ for i in range(len(responses)):
     print(f"Sample {i + 1} correct answer {correctAnswers[i].model_dump()}") 
     print(f"Sample {i + 1} Agent's Answer {responses[i].model_dump()}") 
 
-
+print() 
+print("Drafted Emails") 
+for email in draftedEmails: 
+    print("===========")  
+    print(email.subject) 
+    print(email.body) 
+    print("===========")
 
 
 

@@ -24,11 +24,10 @@ The script processes the samples in sampleData/, writes one JSON record per docu
 Consistently **27/28 fields correct** on the four samples. The common misses: [sample3 `reference` returns "2291" instead of "Invoice 2291" or `counterparty` Alder Bay Growth Fund, Luxembourg instead of "Alder Bay Partners"].
 
 ## What still breaks
-- The file list is hardcoded to `sample1–4.txt` instead of reading every `.txt` in the folder, so new files (including my two extra samples) need a code change to run.
-- If validation fails twice, no fallback record is created, so the batch isn't flagged (rule 3's last step).
-- The whole batch is retried on one failure instead of just the failing document.
-- Output is appended to the source `.txt` files, so rerunning feeds previous output back to the model. The samples must be cleaned between runs.
-- The model computes derived dates (e.g. "30 days from 3 December") itself. These should be checked in code.
+- The whole batch o is retried on one failure instead of just the failing document.
+- Output is appended/written to the source `.txt` files, so rerunning feeds previous output back to the model. The samples must be cleaned between runs.
+- The common misses the keep the scoring 27/28 instead of 28/28: [sample3 `reference` returns "2291" instead of "Invoice 2291" or `counterparty` Alder Bay Growth Fund, Luxembourg instead of "Alder Bay Partners"].
+
 
 ## With another week
 
