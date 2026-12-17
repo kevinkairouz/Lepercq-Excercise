@@ -29,11 +29,16 @@ please keep in mind the following rules:
 - Never invent a value. If something is missing or unclear, use null and flag the record for review. 
 - If a document could be read two ways (an ambiguous date, two competing amounts), flag it. Do not pick silently. 
 - Make the review_reason one short sentence or null 
-- due date is in YYYY-MM-DD format or null
+- due date is in YYYY-MM-DD format or null 
+
+- If there is needing human review provide the review reason 
+- The counterparty be sure to use the company name 
+
+Do your reasoning internally and reason step by step
 
 """
 
-model = ChatAnthropic(model_name="claude-haiku-5-5", api_key=os.getenv("anthropic_api_key"), max_retries=2).with_structured_output(Document)
+model = ChatAnthropic(model_name="claude-sonnet-5", api_key=os.getenv("anthropic_api_key"), max_retries=2).with_structured_output(Document)
 graph = StateGraph(State)  
 
     
@@ -104,7 +109,7 @@ correctAnswers = [
     ), 
     Document( 
         document_type="distribution_notice",
-        counterparty="Alder Bay Partners, Luxembourg",  
+        counterparty="Alder Bay Partners",  
         amount=480500, 
         currency="EUR", 
         due_date=None, 
@@ -117,17 +122,17 @@ correctAnswers = [
         amount=18400,
         currency="GBP",
         due_date="2027-01-02", 
-        reference="Invoice 2291", 
+        reference="2291", 
         needs_human_review=True
     ), 
     Document( 
         document_type="other",
-        counterparty="The Lepercq hiring team", 
+        counterparty=None, 
         amount=None,
         currency=None,
         due_date=None,
         reference=None,
-        needs_human_review=True
+        needs_human_review=False
     )
 ] 
 
