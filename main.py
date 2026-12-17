@@ -43,7 +43,7 @@ graph = StateGraph(State)
 
     
 
-def loadSampleFiles(state: State) -> dict: 
+def loadFiles(state: State) -> dict: 
     texts = []
     for i in range(1,5): 
         with open(mode="r", file=f"sampleData/sample{i}.txt") as file: 
@@ -52,7 +52,7 @@ def loadSampleFiles(state: State) -> dict:
     return {"texts": texts} 
 
 
-def modelReviewSampleFiles(state: State) -> dict: 
+def modelReview(state: State) -> dict: 
     try:  
         d = []     
         for sample in state.get("texts"): 
@@ -67,7 +67,7 @@ def doRetry(state: State) -> dict:
         return "reviewFilesAgain" 
     return "dont"
 
-def writeJSONRecordToFile(state: State) -> dict:  
+def writeRecords(state: State) -> dict:  
     for i in range(len(state.get("responses"))): 
         with open(mode="a", file=f"sampleData/sample{i+1}.txt") as file:  
             json_dict = {
@@ -85,13 +85,13 @@ def writeJSONRecordToFile(state: State) -> dict:
 
 
 
-graph.add_node(loadSampleFiles) 
-graph.add_node(modelReviewSampleFiles) 
-graph.add_node(writeJSONRecordToFile)
-graph.add_edge(START, "loadSampleFiles") 
-graph.add_edge("loadSampleFiles", "modelReviewSampleFiles") 
-graph.add_conditional_edges("modelReviewSampleFiles", doRetry, {"reviewFilesAgain": "modelReviewSampleFiles", "dont": "writeJSONRecordToFile"})
-graph.add_edge("writeJSONRecordToFile", END)
+graph.add_node(loadFiles) 
+graph.add_node(modelReview) 
+graph.add_node(writeRecords)
+graph.add_edge(START, "loadFiles") 
+graph.add_edge("loadFiles", "modelReview") 
+graph.add_conditional_edges("modelReview", doRetry, {"reviewFilesAgain": "modelReview", "dont": "writeRecords"})
+graph.add_edge("writeRecords", END)
 workflow = graph.compile() 
 workflow.get_graph().draw_png("workflow.png") 
 

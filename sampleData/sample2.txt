@@ -4,3 +4,5 @@ We are pleased to inform you of a distribution of EUR 480,500 from the sale of a
 
 The Investor Relations team
 Alder Bay Partners, Luxembourg
+
+ {"document_type": "distribution_notice", "counterparty": "Alder Bay Partners", "amount": 480500, "currency": "EUR", "due_date": null, "reference": "ABGF2-D-031", "needs_human_review": true, "review_reason": "Payment date 05/12/2026 is ambiguous between May 12 and December 5, 2026."}

@@ -4,3 +4,4 @@ Top stories: three funds closed above target, a new secondary vehicle launched, 
 
 Kind regards,
 The Lepercq hiring team
+ {"document_type": "other", "counterparty": null, "amount": null, "currency": null, "due_date": null, "reference": null, "needs_human_review": false, "review_reason": null}
