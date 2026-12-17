@@ -5,7 +5,7 @@ A command line tool that reads documents and extracts a structured JSON record f
 ## How to run
 
 1. `pip install langchain-anthropic langgraph pydantic python-dotenv`
-2. `cp .env.example .env` and paste your Anthropic API key
+2. `cp .envexample .env` and paste your Anthropic API key
 3. `python main.py`
 
 The script processes the samples in sampleData/, writes one JSON record per document, then prints each model answer next to the expected answer and the total number of fields correct.
