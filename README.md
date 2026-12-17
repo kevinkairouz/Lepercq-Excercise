@@ -45,8 +45,8 @@ Consistently **27/28 fields correct** on the four samples. The miss is either sa
 - Apply Chain of Thought prompt engineering technique, to help keep scoring more consistent 
 - Read every .txt file in the folder (not just sample1–4) and save results to a separate output folder 
 - Provide the Agent with MCP (external tools) so emails can be placed in a drafts folder of a user's email, using FastMCP's Client or LangChain's MCP Adapter
-- PDF input compatibility by using python's pypdf library  
-- File Organization
+- PDF compatibility by using python's pypdf library  
+- File Organization, to keep the project organized
 
 
 ## Custom Samples 
@@ -55,4 +55,4 @@ Consistently **27/28 fields correct** on the four samples. The miss is either sa
 - kevinSample2.txt: Purposely provides a messy reference to test whether the model will get tricked by the inclusion of a symbol at the end of the Notice ID
 
 ## AI tools used
-Claude (Sonnet) as a debugger: it helped fix a bug that prevented from printing a record to the console (f string issue that resided in Python 3.11) . 
+Claude (Sonnet) as a debugger, and assistance for the README.md file: it helped fix a bug that prevented from printing a record to the console (f string issue that resided in Python 3.11) . 
