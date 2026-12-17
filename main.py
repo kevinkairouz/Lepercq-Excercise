@@ -152,6 +152,12 @@ for i in range(len(responses)):
     if c.needs_human_review == r.needs_human_review: 
         correct += 1 
 print(f"The Agent has got {correct} fields correct out of the {len(responses) * 7} fields") 
+print("Response Recap")  
+for i in range(len(responses)): 
+    print(f"Sample {i + 1} correct answer {correctAnswers[i].model_dump()}") 
+    print(f"Sample {i + 1} Agent's Answer {responses[i].model_dump()}") 
+
+
 
 
 
