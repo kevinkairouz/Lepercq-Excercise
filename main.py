@@ -208,17 +208,4 @@ for email in draftedEmails:
 
 
 
-# WHAT TO SEND
-# - The code, with a README of one page or less: how to run it, main design choices, what still breaks, and what you would do with another week.
-# - A small test script that runs the tool on the samples below and prints how many fields it got right. You write the expected answers yourself.
-# - Two extra sample documents that you wrote, chosen because you think they would trip the tool up.
-# - A short note on which AI tools you used while building this, if any. Using them is fine, but you will be asked to walk through the code on the call.
-
-# Send a GitHub link (public, or private shared with us) or a zip file. Do not include API keys, real personal data or anything confidential from an employer or university. Plan for about 3 hours and stop there. We would rather see a small, careful solution than a large, fragile one. Bonus only if time remains: PDF input, or a printed draft email to the approver of a flagged record. The tool must never send anything.
-    
-
- 
-
-
-
 
