@@ -45,7 +45,8 @@ Consistently **27/28 fields correct** on the four samples. The miss is either sa
 - Apply Chain of Thought prompt engineering technique, to help keep scoring more consistent 
 - Read every .txt file in the folder (not just sample1–4) and save results to a separate output folder 
 - Provide the Agent with MCP (external tools) so emails can be placed in a drafts folder of a user's email, using FastMCP's Client or LangChain's MCP Adapter
-- PDF input compatibility by using python's pypdf library 
+- PDF input compatibility by using python's pypdf library  
+- File Organization
 
 
 ## Custom Samples 
