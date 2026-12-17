@@ -30,12 +30,12 @@ please keep in mind the following rules:
 - If a document could be read two ways (an ambiguous date, two competing amounts), flag it. Do not pick silently. 
 - Make the review_reason one short sentence or null 
 - due date is in YYYY-MM-DD format or null 
+- if the email is other ie not about capital call notices, distribution notices, invoices do not mark it for human review 
 
+
+Some notes to add
 - If there is needing human review provide the review reason 
 - The counterparty be sure to use the company name 
-
-Do your reasoning internally and reason step by step
-
 """
 
 model = ChatAnthropic(model_name="claude-sonnet-5", api_key=os.getenv("anthropic_api_key"), max_retries=2).with_structured_output(Document)
